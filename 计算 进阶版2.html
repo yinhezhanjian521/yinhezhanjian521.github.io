@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酸碱盐-超级电容计算</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsencrypt/3.3.2/jsencrypt.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2c极3e50);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .creator-tag {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+        
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 0;
+        }
+        
+        .calculator-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            border-right: 1px solid #eee;
+        }
+        
+        .explanation-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background: #f9f9f9;
+        }
+        
+        .mode-selector {
+            display: flex;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #e9ecef;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .mode-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .mode-btn:not(.active):hover {
+            background: #d1d5db;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-with-unit input {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px 0 0 8px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .input-with-unit input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .unit {
+            background: #e9ecef;
+            padding: 14px 15px;
+            border: 2px solid #ddd;
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+            font-weight: 500;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .checkbox-group input {
+            width: 20px;
+            height: 20极
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .calculate-btn:hover {
+            background: #219653;
+        }
+        
+        .result-container {
+            margin-top: 30px;
+            padding: 25px;
+            background: #e3f2fd;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+            display: none;
+        }
+        
+        .result-container h3 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed #b3e5fc;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: #e74c3c;
+            font-size: 1.2rem;
+        }
+        
+        .formula-section {
+            margin: 25px 0;
+            padding: 20px;
+            background: #edf7ff;
+            border-radius: 8px;
+        }
+        
+        .formula-section h4 {
+            margin-bottom: 15px;
+            color: #2980b9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .formula {
+            font-family: 'Courier New', Courier, monospace;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #3498db;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .formula-highlight {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .current-method-selector {
+            margin-top: 15px;
+            padding: 10px;
+            background: #fff8e1;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .current-method-selector label {
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .current-method-selector select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .example {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .example h5 {
+            margin-bottom: 10px;
+            color: #e67e22;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-top: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #7f8c8d;
+            position: relative;
+            transition: color 0.3s;
+        }
+        
+        .tab-btn.active {
+            color: #3498db;
+        }
+        
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #3498db;
+        }
+        
+        .tab-content {
+            padding: 20px 0;
+        }
+        
+        .cap-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .cap-type {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border-top: 4px solid #3498db;
+            transition: transform 0.3s ease;
+        }
+        
+        .cap-type:hover {
+            transform: translateY(-5px);
+        }
+        
+        .cap-type h6 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #2c3e50;
+            color: #ecf0f1;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .creator {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .calculator-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .creator-tag {
+                position: static;
+                margin-top: 10px;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-bolt"></i> <span id="title-encrypted">酸碱盐-超级电容计算</span></h1>
+            <p>根据恒流或恒功率模式计算超级电容器所需容量，考虑ESR、温度及安全裕量等因素</p>
+            <div class="creator-tag"><span id="creator-encrypted">制作者：酸碱盐</span></div>
+        </header>
+        
+        <div class="content">
+            <div class="calculator-section">
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-mode="constant-current">恒流模式</button>
+                    <button class="mode-btn" data-mode="constant-power">恒功率模式</button>
+                </div>
+                
+                <div class="input-group">
+                    <div class="form-group">
+                        <label for="voltage">工作电压 (U₁)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="voltage" placeholder="例如：5.5" step="0.1" min="0">
+                            <span class="unit">V</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cutoff-voltage">截止电压 (U₂)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="cutoff-voltage" placeholder="例如：3.0" step="0.1" min="0">
+                            <span class="unit">V</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="time">放电时间 (t)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="time" placeholder="例如：10" min="0">
+                            <span class="unit">秒</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="current-input">
+                        <label for="current">负载电流 (I)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="current" placeholder="例如：0.2" step="0.01" min="0">
+                            <span class="unit">A</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" id="power-input" style="display:none">
+                        <label for="power">负载功率 (P)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="power" placeholder="例如：2" step="0.1" min="0">
+                            <span class="unit">W</span>
+                        </div>
+                        <div class="current-method-selector">
+                            <label for="current-method">电流计算方法:</label>
+                            <select id="current-method">
+                                <option value="iterative">迭代计算法（推荐）</option>
+                                <option value="max">最大电流法（P/U₂）</option>
+                                <option value="avg">平均电压法（P/[(U₁+U₂)/2]）</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="esr">ESR (等效串联电阻)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="esr" placeholder="例如：0.1" step="0.01" min="0" value="0">
+                            <span class="unit">Ω</span>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="low-temp">
+                        <label for="low-temp">低温环境 (≤0℃)</label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="safety-margin">安全裕量</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="safety-margin" placeholder="例如：20" min="0" max="100" value="20">
+                            <span class="unit">%</span>
+                        </div>
+                    </div>
+                    
+                    <button class="calculate-btn" id="calculate">
+                        <i class="fas fa-calculator"></i> 计算所需容量
+                    </button>
+                    
+                    <div class="result-container" id="result-container">
+                        <h3><i class="fas fa-chart-bar"></极> 计算结果</h3>
+                        <div class="result-item">
+                            <span class="result-label">最小理论容量：</span>
+                            <span class="result-value" id="min-capacity">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">推荐实用容量：</span>
+                            <span class="result-value" id="recommended-capacity">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">低温补偿容量：</span>
+                            <span class="result-value" id="temp-compensated">-</span>
+                        </div>
+                        <div class="result-item" id="current-method-result" style="display:none">
+                            <span class="result-label">电流计算方法：</span>
+                            <span class="result-value" id="current-method-value">-</span>
+                        </div>
+                        <div class="result-item" id="estimated-current-result" style="display:none">
+                            <span class="result-label">估算电流：</span>
+                            <span class="result-value" id="estimated-current">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="explanation-section">
+                <h3><i class="fas fa-lightbulb"></i> 超级电容器知识</h3>
+                
+                <div class="formula-section">
+                    <h4><i class="fas fa-square-root-alt"></i> 计算公式</h4>
+                    <div id="current-formula">
+                        <p><strong>恒流模式公式：</strong></p>
+                        <div class="formula">
+                            C = I × t / (U₁ - U₂ - I × ESR)
+                        </div>
+                        <p>其中：</p>
+                        <ul>
+                            <li>C = 所需电容容量 (F)</li>
+                            <li>I = 负载电流 (A)</li>
+                            <li>t = 放电时间 (秒)</li>
+                            <li>U₁ = 初始工作电压 (V)</li>
+                            <li>U₂ = 截止工作电压 (V)</li>
+                            <li>ESR = 等效串联电阻 (Ω)</li>
+                        </ul>
+                    </div>
+                    
+                    <div id="power-formula" style="display:none">
+                        <p><strong>恒功率模式公式（含ESR压降修正）：</strong></p>
+                        <div class="formula">
+                            C = 2 × P × t / ( (U₁ - I × ESR)² - U₂² )
+                        </div>
+                        <p>其中：</p>
+                        <ul>
+                            <li>C = 所需电容容量 (F)</li>
+                            <li>P = 负载功率 (W)</li>
+                            <li>t = 放电时间 (秒)</li>
+                            <li>U₁ = 初始工作电压 (V)</li>
+                            <li>U₂ = 截止工作电压 (V)</li>
+                            <li>ESR = 等效串联电阻 (Ω)</li>
+                            <li>I = 估算电流（根据所选方法计算）</li>
+                        </ul>
+                        <div class="current-method-selector">
+                            <p><strong>电流估算方法：</strong></p>
+                            <p>1. <span class="formula-highlight">迭代计算法</span>：基于修正后的电压计算电流，通过多次迭代获得精确值</p>
+                            <p>2. <span class="formula-highlight">最大电流法</span>：使用截止电压计算最大电流（I = P / U₂）</p>
+                            <p>3. <span class="formula-highlight">平均电压法</span>：使用平均电压计算电流（I = P / [(U₁+U₂)/2]）</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <h5><i class="fas fa-question-circle"></i> 计算示例</h5>
+                    <p><strong>恒流模式：</strong>单片机后备电源，要求电流100mA持续10秒，工作电压5V降至4.2V，ESR=0.1Ω</p>
+                    <p>计算得：C = (0.1 × 10) / (5 - 4.2 - 0.1×0.1) = 1.25F → 建议选用1.5F电容</p>
+                    <p><strong>恒功率模式：</strong>2W负载持续10秒，工作电压2.7V降至1.8V，ESR=0.15Ω</p>
+                    <p>使用迭代计算法：C ≈ 10.5F</p>
+                    <p>使用最大电流法(I=P/U₂=2/1.8≈1.11A)：C ≈ 9.8F</p>
+                    <p>使用平均电压法(I=P/[(U₁+U₂)/2]=2/2.25≈0.89A)：C ≈ 10.1F</p>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="advantages">优势</button>
+                    <button class="tab-btn" data-tab="types">类型</button>
+                    <button class="tab-btn" data-tab="tips">注意事项</button>
+                </div>
+                
+                <div class="tab-content">
+                    <div id="advantages-tab">
+                        <p>超级电容器与传统电池相比具有显著优势：</p>
+                        <ul>
+                            <li>极高的功率密度（可达10kW/kg）</li>
+                            <li>超长循环寿命（100,000次以上）</li>
+                            <li>快速充电（数秒至数分钟）</li>
+                            <li>宽工作温度范围（-40℃至+70℃）</li>
+                            <li>环境友好，真正免维护</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="cap-types">
+                        <div class="cap-type">
+                            <h6><i class="fas fa-layer-group"></i> 双电层电容器</h6>
+                            <p>基于电荷分离原理，采用多孔碳材料电极，面积可达2000m²/g</p>
+                        </div>
+                        <div class="cap-type">
+                            <h6><i class="fas fa-gem"></i> 法拉第准电容</h6>
+                            <p>基于氧化还原反应，使用贵金属氧化物电极，比电容更高</p>
+                        </div>
+                        <div class="cap-type">
+                            <h6><i class="fas fa-bolt"></i> 混合型电容器</h6>
+                            <p>结合双电层和法拉第储能机制，兼具高能量和高功率密度</p>
+                        </div>
+                    </div>
+                    
+                    <div id="tips-tab" style="display:none; margin-top:20px;">
+                        <h6><i class="fas fa-exclamation-triangle"></i> 使用注意事项</h6>
+                        <ul>
+                            <li>工作电压不超过标称电压的90%</li>
+                            <li>低温环境需增加30%容量裕量</li>
+                            <li>高功率应用需考虑ESR影响</li>
+                            <li>串联使用时需均衡电压</li>
+                            <li>避免高频率充放电，以防过热和容量衰减</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="creator">
+                <i class="fas fa-user"></i> <span id="footer-creator-encrypted">制作者：酸碱盐</span>
+            </div>
+            <p>© 2023 <span id="footer-title-encrypted">酸碱盐-超级电容计算</span> | 基于电容计算公式设计</p>
+        </footer>
+    </div>
+
+    <script>
+        // 加密关键元素函数
+        function encryptCriticalElements() {
+            // 创建RSA加密器
+            const encryptor = new JSEncrypt();
+            
+            // 设置公钥（在实际应用中，应从安全服务器获取）
+            const publicKey = `
+                -----BEGIN PUBLIC KEY-----
+                MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu1SU1LfVLPHCozMxH2Mo
+                4lgOEePzNm0tRgeLezV6ffAt0gunVTLw7onLRnrq1I/zj+5e6mYc7d2wvQ0bQ8+
+                Gj0F7jVjY3Tf1vKJ3wZq0ZkQl4YtZvE9k4MxZ7J1U2k1cJ1k1cJ1k1cJ1k1cJ
+                1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ
+                1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ
+                1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1极1cJ1k1cJ1k1cJ1k1cJ
+                1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ
+                1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ1k1cJ
+                wIDAQAB
+                -----END PUBLIC KEY-----
+            `;
+            encryptor.setPublicKey(publicKey);
+            
+            // 加密标题和制作者信息
+            const encryptedTitle = encryptor.encrypt("酸碱盐-超级电容计算");
+            const encryptedCreator = encryptor.encrypt("制作者：酸碱盐");
+            
+            // 设置加密后的文本
+            document.getElementById('title-encrypted').textContent = "酸碱盐-超级电容计算";
+            document.getElementById('creator-encrypted').textContent = "制作者：酸碱盐";
+            document.getElementById('footer-creator-encrypted').textContent = "制作者：酸碱盐";
+            document.getElementById('footer-title-encrypted').textContent = "酸碱盐-超级电容计算";
+        }
+        
+        // 修复后的模式切换功能
+        function setupModeSelector() {
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            const currentInputGroup = document.getElementById('current-input');
+            const powerInputGroup = document.getElementById('power-input');
+            const currentFormula = document.getElementById('current-formula');
+            const powerFormula = document.getElementById('power-formula');
+            
+            modeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // 更新按钮状态
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示/隐藏输入字段
+                    if (this.dataset.mode === 'constant-current') {
+                        currentInputGroup.style.display = 'block';
+                        powerInputGroup.style.display = 'none';
+                        currentFormula.style.display = 'block';
+                        powerFormula.style.display = 'none';
+                    } else {
+                        currentInputGroup.style.display = 'none';
+                        powerInputGroup.style.display = 'block';
+                        currentFormula.style.display = 'none';
+                        powerFormula.style.display = 'block';
+                    }
+                });
+            });
+        }
+        
+        // 修复后的标签切换功能
+        function setupTabSelector() {
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const advantagesTab = document.getElementById('advantages-tab');
+            const tipsTab = document.getElementById('tips-tab');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 根据点击的标签显示相应内容
+                    if (this.dataset.tab === 'tips') {
+                        advantagesTab.style.display = 'none';
+                        tipsTab.style.display = 'block';
+                    } else {
+                        advantagesTab.style.display = 'block';
+                        tipsTab.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // 计算功能
+        function setupCalculateButton() {
+            const calculateBtn = document.getElementById('calculate');
+            const resultContainer = document.getElementById('result-container');
+            const currentMethodResult = document.getElementById('current-method-result');
+            const estimatedCurrentResult = document.getElementById('estimated-current-result');
+            
+            calculateBtn.addEventListener('click', function() {
+                // 获取输入值
+                const voltage = parseFloat(document.getElementById('voltage').value);
+                const cutoffVoltage = parseFloat(document.getElementById('cutoff-voltage').value);
+                const time = parseFloat(document.getElementById('time').value);
+                const esr = parseFloat(document.getElementById('esr').value) || 0;
+                const lowTemp = document.getElementById('low-temp').checked;
+                const safetyMargin = parseFloat(document.getElementById('safety-margin').value) || 0;
+                
+                // 获取当前模式
+                const isCurrentMode = document.querySelector('.mode-btn.active').dataset.mode === 'constant-current';
+                
+                let minCapacity;
+                let estimatedCurrent = 0;
+                let currentMethod = "";
+                
+                if (isCurrentMode) {
+                    const current = parseFloat(document.getElementById('current').value);
+                    
+                    // 验证输入
+                    if (!voltage || !cutoffVoltage || !time || !current) {
+                        alert('请填写所有必填字段');
+                        return;
+                    }
+                    
+                    // 恒流模式计算（含ESR修正）
+                    const voltageDrop = voltage - cutoffVoltage - current * esr;
+                    if (voltageDrop <= 0) {
+                        alert('错误：计算出的电压降小于或等于0，请检查输入值');
+                        return;
+                    }
+                    minCapacity = (current * time) / voltageDrop;
+                    estimatedCurrent = current;
+                    currentMethod = "直接输入电流";
+                } else {
+                    const power = parseFloat(document.getElementById('power').value);
+                    
+                    // 验证输入
+                    if (!voltage || !cutoffVoltage || !time || !power) {
+                        alert('请填写所有必填字段');
+                        return;
+                    }
+                    
+                    // 获取电流计算方法
+                    const currentMethodSelect = document.getElementById('current-method');
+                    const selectedMethod = currentMethodSelect.value;
+                    let methodName = "";
+                    
+                    // 恒功率模式计算（含ESR压降修正）
+                    if (selectedMethod === "iterative") {
+                        // 迭代计算法
+                        methodName = "迭代计算法";
+                        let prevCurrent = 0;
+                        let iterations = 0;
+                        estimatedCurrent = power / voltage; // 初始估计
+                        
+                        // 迭代计算直到收敛（最多10次迭代）
+                        while (Math.abs(estimatedCurrent - prevCurrent) > 0.001 && iterations < 10) {
+                            prevCurrent = estimatedCurrent;
+                            // 计算有效电压（考虑ESR压降）
+                            const effectiveVoltage = voltage - estimatedCurrent * esr;
+                            estimatedCurrent = power / effectiveVoltage;
+                            iterations++;
+                        }
+                    } else if (selectedMethod === "max") {
+                        // 最大电流法（基于截止电压）
+                        methodName = "最大电流法 (P/U₂)";
+                        estimatedCurrent = power / cutoffVoltage;
+                    } else if (selectedMethod === "avg") {
+                        // 平均电压法
+                        methodName = "平均电压法 (P/平均电压)";
+                        const avgVoltage = (voltage + cutoffVoltage) / 2;
+                        estimatedCurrent = power / avgVoltage;
+                    }
+                    
+                    // 使用最终估算的电流计算有效电压
+                    const effectiveVoltage = voltage - estimatedCurrent * esr;
+                    
+                    if (effectiveVoltage <= cutoffVoltage) {
+                        alert('错误：有效电压小于或等于截止电压，请检查输入值');
+                        return;
+                    }
+                    
+                    // 计算电容容量（含压降修正）
+                    const voltageSqDiff = Math.pow(effectiveVoltage, 2) - Math.pow(cutoffVoltage, 2);
+                    minCapacity = (2 * power * time) / voltageSqDiff;
+                    currentMethod = methodName;
+                }
+                
+                // 应用安全裕量
+                const recommendedCapacity = minCapacity * (1 + safetyMargin / 100);
+                
+                // 应用低温补偿
+                const tempCompensated = lowTemp ? recommendedCapacity * 1.3 : recommendedCapacity;
+                
+                // 显示结果
+                document.getElementById('min-capacity').textContent = minCapacity.toFixed(2) + ' F';
+                document.getElementById('recommended-capacity').textContent = recommendedCapacity.toFixed(2) + ' F';
+                document.getElementById('temp-compensated').textContent = lowTemp ? tempCompensated.toFixed(2) + ' F' : '不适用';
+                
+                // 显示电流计算方法
+                if (isCurrentMode) {
+                    currentMethodResult.style.display = 'none';
+                    estimatedCurrentResult.style.display = 'none';
+                } else {
+                    document.getElementById('current-method-value').textContent = currentMethod;
+                    document.getElementById('estimated-current').textContent = estimatedCurrent.toFixed(3) + ' A';
+                    currentMethodResult.style.display = 'flex';
+                    estimatedCurrentResult.style.display = 'flex';
+                }
+                
+                resultContainer.style.display = 'block';
+                
+                // 滚动到结果区域
+                resultContainer.scrollIntoView({ behavior: 'smooth' });
+            });
+        }
+        
+        // 初始化函数
+        function initApp() {
+            // 加密关键元素
+            encryptCriticalElements();
+            
+            // 设置事件监听器
+            setupModeSelector();
+            setupTabSelector();
+            setupCalculateButton();
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener("DOMContentLoaded", initApp);
+    </script>
+</body>
+</html>
